@@ -2,8 +2,8 @@
 @source "../node_modules/@freeappstore/sdk/dist";
 @source "../../node_modules/@freeappstore/sdk/dist";
 
-/* A phone held sideways: the controls go beside the room instead of under it. */
-@custom-variant short (@media (max-height: 540px) and (orientation: landscape));
+/* A phone held sideways or a wide screen: the controls go beside the room instead of under it. */
+@custom-variant short (@media (max-height: 540px) and (orientation: landscape), (min-width: 50rem));
 
 @theme inline {
   --color-paper: var(--paper);

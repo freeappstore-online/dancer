@@ -2,6 +2,9 @@
 @source "../node_modules/@freeappstore/sdk/dist";
 @source "../../node_modules/@freeappstore/sdk/dist";
 
+/* A phone held sideways: the controls go beside the room instead of under it. */
+@custom-variant short (@media (max-height: 540px) and (orientation: landscape));
+
 @theme inline {
   --color-paper: var(--paper);
   --color-paper-deep: var(--paper-deep, var(--paper));
@@ -14,6 +17,7 @@
   --color-panel-glass: var(--panel-glass, var(--panel));
   --color-popover: var(--popover, var(--paper));
   --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
   --color-accent-soft: var(--accent-soft, var(--accent));
   --color-accent-deep: var(--accent-deep, var(--accent));
   --color-accent-hover: var(--accent-hover, var(--accent));
@@ -54,23 +58,24 @@
 
 @layer base {
 :root {
-  --paper: #ffffff;
-  --ink: #1a1a1a;
-  --muted: #6b7280;
-  --line: #e5e7eb;
-  --line-strong: #d1d5db;
-  --panel: #f9fafb;
-  --success: #16a34a;
-  --warning: #d97706;
-  --danger: #dc2626;
-  --accent: #2563eb;
-  --paper-deep: #f3f4f6;
+  --paper: #fff7fa;
+  --ink: #2b1630;
+  --muted: #6d5570;
+  --line: #f2d3e0;
+  --line-strong: #d9aec2;
+  --panel: #ffffff;
+  --success: #1a7a4c;
+  --warning: #8a5a00;
+  --danger: #b3261e;
+  --on-accent: #ffffff;
+  --accent: #c90f5d;
+  --paper-deep: #ffe9f1;
   --ink-strong: var(--ink);
   --panel-glass: rgba(255, 255, 255, 0.72);
   --popover: var(--paper);
   --scrim: rgba(0, 0, 0, 0.5);
-  --accent-soft: #dbeafe;
-  --accent-deep: #1e40af;
+  --accent-soft: #ffe3ed;
+  --accent-deep: #960a45;
   --accent-hover: var(--accent-deep);
   --sky: #0284c7;
   --sky-soft: #e0f2fe;
@@ -94,20 +99,21 @@
    or the user picks dark in the Shell's theme toggle. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #0f0f0f;
-  --ink: #f5f5f5;
-  --muted: #9ca3af;
-  --line: #2d2d2d;
-  --line-strong: #404040;
-  --panel: #1a1a1a;
-  --success: #22c55e;
-  --warning: #fbbf24;
-  --danger: #ef4444;
-  --paper-deep: #0a0a0a;
+  --paper: #1c1020;
+  --ink: #fbeaf2;
+  --muted: #c3a6bb;
+  --line: #3d2743;
+  --line-strong: #67486e;
+  --panel: #2a1a2f;
+  --success: #6fd6a2;
+  --warning: #f1c26b;
+  --danger: #ff9a92;
+  --paper-deep: #140a17;
   --panel-glass: rgba(26, 26, 26, 0.8);
-  --accent: #60a5fa;
-  --accent-soft: #172554;
-  --accent-deep: #bfdbfe;
+  --on-accent: #2b0a1a;
+  --accent: #ff6fa5;
+  --accent-soft: #4a1f36;
+  --accent-deep: #ffa3c5;
   --sky: #38bdf8;
   --sky-soft: #082f49;
   --sky-deep: #bae6fd;

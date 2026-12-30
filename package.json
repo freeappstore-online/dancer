@@ -1,0 +1,21 @@
+{
+  "name": "dancer",
+  "private": true,
+  "packageManager": "pnpm@10.30.3",
+  "engines": {
+    "node": ">=22"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "sharp"
+    ]
+  },
+  "scripts": {
+    "dev": "pnpm --filter @dancer/web dev",
+    "build": "pnpm --filter @dancer/web build",
+    "preview": "pnpm --filter @dancer/web preview",
+    "typecheck": "pnpm --filter @dancer/web exec tsc -b",
+    "test": "pnpm --filter @dancer/web test"
+  }
+}

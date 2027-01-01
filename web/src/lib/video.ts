@@ -5,10 +5,11 @@ import type { Sight } from '../engine/trace';
 /** Looks a second. Enough for quick arms, and a phone still gets through it. */
 const RATE = 15;
 export const LONGEST = 60;
+// The model is MediaPipe's pose_landmarker_full.task under a file type that the store serves
 let ready: Promise<PoseLandmarker> | null = null;
 async function load(): Promise<PoseLandmarker> {
   const [{ PoseLandmarker }, js, wasm] = await Promise.all([import('@mediapipe/tasks-vision'), import('@mediapipe/tasks-vision/vision_wasm_internal.js?url'), import('@mediapipe/tasks-vision/vision_wasm_internal.wasm?url')]);
-  return PoseLandmarker.createFromOptions({ wasmLoaderPath: js.default, wasmBinaryPath: wasm.default }, { baseOptions: { modelAssetPath: '/pose_landmarker_full.task', delegate: 'CPU' }, runningMode: 'VIDEO', numPoses: 1 });
+  return PoseLandmarker.createFromOptions({ wasmLoaderPath: js.default, wasmBinaryPath: wasm.default }, { baseOptions: { modelAssetPath: '/pose-landmarker-full.bin', delegate: 'CPU' }, runningMode: 'VIDEO', numPoses: 1 });
 }
 let clock = 0; // the tracker wants times that only go up, also from one video to the next
 

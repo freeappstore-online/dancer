@@ -41,7 +41,7 @@ export const FORM: Record<number, [number, number][]> = {
 };
 export const cellsOf = (d: Dance) => d.turns.length * LEN * N;
 
-const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+export const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 export const STARTERS: { name: string; moves: string[]; beat: number; bpm: number }[] = [
   { name: 'First light', moves: ['Halo', 'Dimple', 'Halo', 'Snapshot'], beat: 0, bpm: 108 },
   { name: 'Big stage', moves: ['Quake', 'Northstar', 'Kickback', 'Thunder'], beat: 1, bpm: 116 },
@@ -114,3 +114,21 @@ export function fromStored(s: unknown): Dance | null {
     };
   } catch { return null; }
 }
+
+/** A move written down, the same way in the app's own storage and in files that are shared. */
+export type StoredClip = { format: 'dancer-move'; v: 1; id: string; name: string; beats: number; perBeat: number; joints: string[]; unit: 'mm'; data: string };
+export const clipToStored = (c: Clip): StoredClip => ({ format: 'dancer-move', v: 1, id: c.id, name: c.name, beats: c.beats, perBeat: N, joints: [...JOINTS], unit: 'mm', data: pack(c.data) });
+export function clipFromStored(s: unknown): Clip | null {
+  try {
+    const o = s as StoredClip;
+    if (!o || o.format !== 'dancer-move' || o.v !== 1 || o.perBeat !== N || o.joints.join() !== JOINTS.join() || !o.id) return null;
+    const data = unpack(o.data), beats = Math.round(num(o.beats, 1, 64, LEN));
+    return data.length === (beats * N + 1) * JOINTS.length * 3 ? { id: String(o.id), name: String(o.name).trim().slice(0, 40) || 'My move', beats, data } : null;
+  } catch { return null; }
+}
+/** What to call a stretch on screen, also when its move has been deleted. */
+export const nameOf = (move: string, clips: Clip[]) => clips.find((c) => c.id === move)?.name ?? (MOVES.some((m) => m.name === move) ? move : 'Deleted move');
+/** The dancer who shows a move on their own. */
+export const LEAD = 0;
+/** A dance for one, made of these moves. */
+export const soloOf = (moves: string[], bpm: number): Dance => ({ ...newDance({ name: 'Solo', moves, beat: 0, bpm }), turns: moves.map((move) => ({ move, flip: false })), crew: 1 });

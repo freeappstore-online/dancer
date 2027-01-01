@@ -1,7 +1,7 @@
 // The dance room: it keeps the dance going, lets fingers steer it, and writes down what they do.
 import { Band } from './beat';
 import { type Rest, add, base, blend, changeOf, cl, mix, read, restOf, sm, steered } from './body';
-import { type Body, type Changes, type Clip, type Dance, type PartKey, type V3, JOINTS, N, cellsOf } from './dance';
+import { type Body, type Changes, type Clip, type Dance, type PartKey, type V3, JOINTS, N, cellsOf, newId, rearrange } from './dance';
 import { DANCERS, Picture, ROOMS, SIDE } from './draw';
 import { LEN, mod } from './steps';
 
@@ -80,6 +80,16 @@ export class Stage {
     if (this.t >= this.beats * 50 || opened) this.t = mod(this.t, this.beats);
     this.music();
     this.tell();
+  }
+  /** Your own moves changed: one was made, brought in, renamed or taken away. */
+  setClips(clips: Clip[]) { this.settle(); this.melt(); this.clips = clips; this.rest = restOf(this.dance, clips); this.tell(); }
+  /** One stretch as a dancer does it now, with everything your fingers changed, as a move of its own. */
+  capture(s: number, name: string): Clip {
+    this.settle();
+    const d = Math.max(0, this.focus), one = rearrange(this.dance, [s]), q = (t: number) => steered(base(one, t, this.clips), this.rest, (k) => changeOf(one.on, one, d, k, t), t);
+    const data = new Int16Array((M + 1) * JOINTS.length * 3);
+    for (let c = 0; c <= M; c++) { const b = q(Math.min(c / N, LEN - 0.001)); JOINTS.forEach((n, j) => b[n].forEach((v, i) => { data[(c * JOINTS.length + j) * 3 + i] = Math.round(v * 1000); })); }
+    return { id: newId(), name, beats: LEN, data };
   }
   private put(d: Dance) { this.dance = d; this.rest = restOf(d, this.clips); if (this.focus >= d.crew) this.focus = -1; }
   private remember(d: Dance) { this.past.push(d); if (this.past.length > 40) this.past.shift(); }

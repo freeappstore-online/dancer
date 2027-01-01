@@ -18,7 +18,7 @@ const PATHS = {
 };
 const LINES = {
   undo: 'M9 7 4 12l5 5M4 12h10a6 6 0 0 1 0 12', sound: 'M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12', mute: 'M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5',
-  film: 'M3 7h12v10H3zM15 11l6-3.5v9L15 13z', dance: 'M12 5.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4M5 6l7 3 7-4M12 9v5l-4 8M12 14l5 3-1 5', list: 'M4 6h16M4 12h16M4 18h10', plus: 'M12 5v14M5 12h14', set: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
+  film: 'M3 7h12v10H3zM15 11l6-3.5v9L15 13z', dance: 'M12 5.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4M5 6l7 3 7-4M12 9v5l-4 8M12 14l5 3-1 5', move: 'M12 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4M4 4l5 5h6l5-5M12 9v6M12 15l-4 7M12 15l4 7', list: 'M4 6h16M4 12h16M4 18h10', plus: 'M12 5v14M5 12h14', set: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
 };
 export function Icon({ name }: { name: keyof typeof PATHS | keyof typeof LINES }) {
   const solid = name in PATHS;

@@ -12,7 +12,8 @@
   "dependencies": {
     "react": "^19",
     "react-dom": "^19",
-    "@freeappstore/sdk": "^0.22.28"
+    "@freeappstore/sdk": "^0.22.28",
+    "@mediapipe/tasks-vision": "1.5.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1",

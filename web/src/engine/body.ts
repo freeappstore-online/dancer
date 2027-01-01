@@ -26,7 +26,8 @@ const SIDES = ['l', 'r'] as const;
 const sign = { l: -1, r: 1 };
 
 // ---- The dancer's own size, in metres ----
-const PT = 0.86 / 320, ANKLE = 0.085, THIGH = 0.44, SHIN = 0.43, UPPER = 0.27, FORE = 0.25;
+export const ANKLE = 0.085, THIGH = 0.44, SHIN = 0.43, UPPER = 0.27, FORE = 0.25;
+const PT = 0.86 / 320;
 
 /** Two bones from A to B, the joint between them on the side of pole. */
 function joint(A: V3, B: V3, l1: number, l2: number, pole: V3): [V3, V3] {

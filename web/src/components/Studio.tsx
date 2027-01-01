@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useToast } from '@freeappstore/sdk/ui';
 import { TUNES } from '../engine/beat';
-import { FORM, MAX_TURNS, rearrange } from '../engine/dance';
+import { FORM, MAX_TURNS, nameOf, rearrange } from '../engine/dance';
 import { DANCERS } from '../engine/draw';
 import { PARTS, SPOTS, type Stage } from '../engine/stage';
 import { LEN, MOVES } from '../engine/steps';
+import { allClips, saveClip } from '../lib/store';
 import { Button, Icon, Row } from './ui';
 
 /** The room with the dancers, and under it (or beside it, on a phone held sideways) what you do with them. */
@@ -46,7 +47,7 @@ export function Studio({ stage }: { stage: Stage }) {
             </Row>
           ) : (
             <Row label="Change the dance">
-              <Button wide onClick={() => open('move')}>Moves</Button>
+              <Button wide onClick={() => open('move')}>Change moves</Button>
               <Button wide onClick={() => open('set')}><Icon name="set" />Music and dancers</Button>
             </Row>
           )}
@@ -88,7 +89,7 @@ function Timeline({ stage, line }: { stage: Stage; line: React.RefObject<HTMLCan
   const at = (e: React.PointerEvent) => { const r = e.currentTarget.getBoundingClientRect(); stage.go(((e.clientX - r.left) / r.width) * stage.beats); };
   return (
     <canvas ref={line} role="slider" tabIndex={0} aria-label="Place in the dance" aria-valuemin={1} aria-valuemax={stage.dance.turns.length} aria-valuenow={stage.section + 1}
-      aria-valuetext={`Part ${stage.section + 1} of ${stage.dance.turns.length}, ${stage.dance.turns[stage.section]!.move}`} className="h-9 w-full shrink-0 touch-none"
+      aria-valuetext={`Part ${stage.section + 1} of ${stage.dance.turns.length}, ${nameOf(stage.dance.turns[stage.section]!.move, stage.clips)}`} className="h-9 w-full shrink-0 touch-none"
       onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); at(e); }} onPointerMove={(e) => { if (e.buttons) at(e); }}
       onKeyDown={(e) => { const k = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (k) { e.preventDefault(); stage.go(Math.max(0, Math.min(stage.dance.turns.length - 1, stage.section + k)) * LEN); } }} />
   );
@@ -96,26 +97,37 @@ function Timeline({ stage, line }: { stage: Stage; line: React.RefObject<HTMLCan
 
 /** Which moves the dance is made of. The one you pick comes round until you are happy with it. */
 function MovePanel({ stage, done }: { stage: Stage; done: () => void }) {
-  const d = stage.dance, n = d.turns.length, s = Math.min(stage.section, n - 1), now = d.turns[s]!, list = useRef<HTMLDivElement>(null);
+  const d = stage.dance, n = d.turns.length, s = Math.min(stage.section, n - 1), now = d.turns[s]!, list = useRef<HTMLDivElement>(null), toast = useToast();
   const all = d.turns.map((_, i) => i);
   useEffect(() => { stage.setLoop(stage.section); }, [stage]);
   useEffect(() => { list.current?.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); }, [s, now.move]);
   const arrange = (order: number[], at: number, flips?: number[]) => { stage.settle(); stage.loop = null; stage.change(rearrange(stage.dance, order, flips)); stage.setLoop(at); };
+  /** What this part looks like now, fingers and all, becomes a move to use again and to share. */
+  const save = () => {
+    const from = `My ${nameOf(now.move, stage.clips).replace(/^My /, '')}`.slice(0, 36), used = stage.clips.map((c) => c.name);
+    let name = from, i = 2;
+    while (used.includes(name)) name = `${from} ${i++}`;
+    if (!saveClip(stage.capture(s, name))) { toast.show('This device has no room left for another move.', { variant: 'error' }); return; }
+    stage.setClips(allClips()); toast.show(`Saved as ${name}. It is under Moves.`, { variant: 'success' });
+  };
   return <>
     <Row label="Parts of the dance">
-      {d.turns.map((t, i) => <Button key={i} aria-pressed={i === s} onClick={() => stage.setLoop(i)}>{i + 1} {t.move}</Button>)}
+      {d.turns.map((t, i) => <Button key={i} aria-pressed={i === s} onClick={() => stage.setLoop(i)}>{i + 1} {nameOf(t.move, stage.clips)}</Button>)}
       <Button aria-label="Add a part at the end" disabled={n >= MAX_TURNS} onClick={() => arrange([...all, -1], n)}><Icon name="plus" /></Button>
     </Row>
     <div ref={list} role="group" aria-label={`Move for part ${s + 1}`} className="grid max-h-44 grid-cols-3 gap-1.5 overflow-y-auto rounded-xl border border-line p-1.5 short:grid-cols-2">
-      {MOVES.map((m) => <Button key={m.name} aria-pressed={m.name === now.move} className="px-1" onClick={() => { stage.settle(); stage.change({ ...stage.dance, turns: stage.dance.turns.map((t, i) => (i === s ? { ...t, move: m.name } : t)) }); }}>{m.name}</Button>)}
+      {[...stage.clips.map((c) => [c.id, c.name] as const), ...MOVES.map((m) => [m.name, m.name] as const)].map(([id, name]) => <Button key={id} aria-pressed={id === now.move} className="min-w-0 px-1" onClick={() => { stage.settle(); stage.change({ ...stage.dance, turns: stage.dance.turns.map((t, i) => (i === s ? { ...t, move: id } : t)) }); }}><span className="truncate">{name}</span></Button>)}
     </div>
     <Row label={`Part ${s + 1}`}>
       <Button wide aria-pressed={now.flip} onClick={() => arrange(all, s, [s])}>Mirror</Button>
       <Button wide disabled={n >= MAX_TURNS} onClick={() => arrange([...all.slice(0, s + 1), ...all.slice(s)], s + 1, [s + 1])}>Repeat</Button>
       <Button wide disabled={!s} onClick={() => { const o = [...all]; [o[s - 1], o[s]] = [o[s]!, o[s - 1]!]; arrange(o, s - 1); }}>Earlier</Button>
       <Button wide disabled={n < 2} onClick={() => arrange(all.filter((i) => i !== s), Math.max(0, s - 1))}>Remove</Button>
-      <Button tone="main" onClick={done}>Done</Button>
     </Row>
+    <div className="flex gap-1.5">
+      <Button wide onClick={save}>Save as my move</Button>
+      <Button tone="main" wide onClick={done}>Done</Button>
+    </div>
   </>;
 }
 

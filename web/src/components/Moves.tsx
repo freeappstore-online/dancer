@@ -41,6 +41,14 @@ export function Moves({ stage, onDance }: { stage: Stage; onDance: () => void })
     const said = [moves && `${moves} ${moves === 1 ? 'move' : 'moves'}`, dances && `${dances} ${dances === 1 ? 'dance' : 'dances'}`].filter(Boolean).join(' and ');
     if (said) toast.show(`Added ${said}`, { variant: 'success' }); else if (had) toast.show('You already have everything in that file.');
   };
+  const sample = async () => {
+    const ext = document.createElement('video').canPlayType('video/mp4; codecs="avc1.42E01E"') ? 'mp4' : 'webm';
+    try {
+      const r = await fetch(`/sample-dance.${ext}`);
+      if (!r.ok) throw new Error(String(r.status));
+      setVideo(new File([await r.blob()], `Sample dance.${ext}`, { type: `video/${ext}` }));
+    } catch { toast.show("The sample couldn't be loaded. Check your connection.", { variant: 'error' }); }
+  };
   const addTo = () => {
     const n = stage.dance.turns.length, d = rearrange(stage.dance, [...stage.dance.turns.map((_, i) => i), -1]);
     stage.change({ ...d, turns: d.turns.map((t, i) => (i === n ? { move, flip: false } : t)) });
@@ -72,6 +80,7 @@ export function Moves({ stage, onDance }: { stage: Stage; onDance: () => void })
       <div className="mt-3 flex flex-wrap gap-1.5">
         <Button tone="main" wide onClick={() => film.current?.click()}><Icon name="film" />From a video</Button>
         <Button wide onClick={() => files.current?.click()}><Icon name="plus" />Open a file</Button>
+        <Button wide onClick={() => void sample()}>Try a sample video</Button>
         {own.length > 1 && <Button wide onClick={() => void send(packUp('My moves', own, []))}>Share all</Button>}
       </div>
       <p className="mt-2 text-sm text-muted">Opens files that were shared from Dancer, and BVH motion files. Moves are kept on this device only.</p>

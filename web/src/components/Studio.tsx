@@ -99,7 +99,7 @@ function Timeline({ stage, line }: { stage: Stage; line: React.RefObject<HTMLCan
 function MovePanel({ stage, done }: { stage: Stage; done: () => void }) {
   const d = stage.dance, n = d.turns.length, s = Math.min(stage.section, n - 1), now = d.turns[s]!, list = useRef<HTMLDivElement>(null), toast = useToast();
   const all = d.turns.map((_, i) => i);
-  useEffect(() => { stage.setLoop(stage.section); }, [stage]);
+  useEffect(() => { stage.setLoop(stage.section); return () => { if (stage.loop !== null) stage.setLoop(null); }; }, [stage]); // also when they leave by the menu
   useEffect(() => { list.current?.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); }, [s, now.move]);
   const arrange = (order: number[], at: number, flips?: number[]) => { stage.settle(); stage.loop = null; stage.change(rearrange(stage.dance, order, flips)); stage.setLoop(at); };
   /** What this part looks like now, fingers and all, becomes a move to use again and to share. */

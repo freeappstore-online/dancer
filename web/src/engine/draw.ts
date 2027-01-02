@@ -48,7 +48,9 @@ export class Picture {
     g.fillStyle = room.trim; g.fillRect(0, y - 8, W, 8);
     g.fillStyle = room.floor; g.fillRect(0, y, W, H - y);
     g.strokeStyle = room.plank; g.lineWidth = 1.5;
-    for (let x = -6; x <= 6; x += 0.5) { const a = this.P([x, 0, -1.5]), b = this.P([x, 0, 2.4]); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
+    // A board runs straight on in the picture, so its line is drawn on to the bottom edge, and there are enough of them for a wide screen
+    const mid = Math.round(this.cam.x), half = Math.ceil(W / 2 / this.P([0, 0, -1.5])[2]) + 1;
+    for (let x = mid - half; x <= mid + half; x += 0.5) { const a = this.P([x, 0, -1.5]), b = this.P([x, 0, 0]), on = (H - a[1]) / (b[1] - a[1]); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(a[0] + (b[0] - a[0]) * on, H); g.stroke(); }
   }
   private cap(A: V3, B: V3, r1: number, r2: number, c: string) {
     const g = this.g, a = this.P(A), b = this.P(B), q = Math.atan2(b[1] - a[1], b[0] - a[0]);

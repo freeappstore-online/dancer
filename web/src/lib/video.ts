@@ -11,6 +11,10 @@ async function load(): Promise<PoseLandmarker> {
   const [{ PoseLandmarker }, js, wasm] = await Promise.all([import('@mediapipe/tasks-vision'), import('@mediapipe/tasks-vision/vision_wasm_internal.js?url'), import('@mediapipe/tasks-vision/vision_wasm_internal.wasm?url')]);
   return PoseLandmarker.createFromOptions({ wasmLoaderPath: js.default, wasmBinaryPath: wasm.default }, { baseOptions: { modelAssetPath: '/pose-landmarker-full.bin', delegate: 'CPU' }, runningMode: 'VIDEO', numPoses: 1 });
 }
+/** Why the tracker didn't start, kept apart from a video that can't be read. */
+export class NoTracker extends Error {}
+/** The tracker takes its pictures through WebGL 2, also when the processor does the work. */
+const hasGraphics = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
 let clock = 0; // the tracker wants times that only go up, also from one video to the next
 
 const seek = (v: HTMLVideoElement, t: number) => new Promise<void>((done, fail) => {
@@ -20,7 +24,8 @@ const seek = (v: HTMLVideoElement, t: number) => new Promise<void>((done, fail) 
 export type Reading = { sights: Sight[]; looks: number; ratio: number };
 /** Goes through the video from where it stands. on is told how far it is, and what it saw. */
 export async function watch(v: HTMLVideoElement, stop: AbortSignal, on: (part: number, s: Sight | null) => void): Promise<Reading> {
-  ready ??= load().catch((e) => { ready = null; throw e; });
+  if (!ready && !hasGraphics()) throw new NoTracker('WebGL 2 is off');
+  ready ??= load().catch((e: unknown) => { ready = null; throw new NoTracker(e instanceof Error ? e.message : e instanceof Event ? 'download' : String(e)); });
   const eye = await ready, from = v.currentTime, to = Math.min(v.duration, from + LONGEST), sights: Sight[] = [];
   // A smaller picture is quicker, and the tracker looks at one anyway
   const k = Math.min(1, 640 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true })!;

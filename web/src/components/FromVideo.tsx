@@ -6,7 +6,7 @@ import { type Sight, cut, trace } from '../engine/trace';
 import { pwa } from '../fas-capabilities/pwa';
 import { saveDance } from '../lib/store';
 import { type Tempo, soundOf } from '../lib/tempo';
-import { LONGEST, type Reading, watch } from '../lib/video';
+import { NoTracker, LONGEST, type Reading, watch } from '../lib/video';
 import { Preview } from './Preview';
 import { Button } from './ui';
 
@@ -36,7 +36,11 @@ export function FromVideo({ file, stage, keep, onDance, onClose }: { file: File;
       if (halt.current !== stop) return;
       if (tempo) setBpm(Math.round(tempo.bpm));
       if (r.sights.length < 8) setBad(stop.signal.aborted ? '' : "I couldn't find a dancer. It works best with one person, seen from head to feet, in good light."); else setGot({ ...r, tempo });
-    } catch { if (halt.current === stop) setBad("This device couldn't read that video. Try a shorter one, or MP4."); }
+    } catch (e) {
+      const why = e instanceof Error ? e.message : String(e);
+      if (halt.current !== stop) return;
+      setBad(!(e instanceof NoTracker) ? `This device couldn't read that video. Try a shorter one, or MP4. (${why})` : why === 'WebGL 2 is off' ? 'This browser has its 3D graphics (WebGL 2) turned off, and finding the body needs them. Try Chrome or Safari on your phone.' : `The part that finds the body didn't start. Check your connection and try again. (${why.slice(0, 160)})`);
+    }
     if (halt.current === stop) { setPart(null); line(null); }
   };
   const traced = useMemo(() => (got ? trace(got.sights, got.ratio) : null), [got]);
